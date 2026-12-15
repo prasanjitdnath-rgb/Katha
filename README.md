@@ -11,9 +11,21 @@ Two voice engines, chosen per sentence:
 - `OfflineVoice` – loads a voice pack per language, synthesizes a sentence to PCM, plays it with `AudioTrack`. Emotion pitch is applied by playing at a slightly different sample rate while the model speed compensates.
 - `Storyteller` – picks the engine per sentence, synthesizes the next sentence while the current one plays (no gaps), falls back to the system voice if an offline voice fails.
 
-## Build
-1. Download the official **sherpa-onnx Android AAR** (`sherpa-onnx-<version>.aar`, Apache-2.0) and put it in `app/libs/`.
-   It is published at https://huggingface.co/csukuangfj/sherpa-onnx-libs (folder `android/aar`) and on the sherpa-onnx GitHub releases.
+## Get the APK from GitHub (no Android Studio needed)
+This repository contains a GitHub Actions workflow (`.github/workflows/build-apk.yml`) that builds the APK automatically.
+1. Push the project to GitHub (the `.github` folder must be included).
+2. Open the **Actions** tab → the latest **Build APK** run → download **Katha-debug-apk** from *Artifacts* (a zip with `Katha-debug.apk`).
+3. For a permanent download link, push a version tag; the APK is then attached to a **Release**:
+   ```bash
+   git tag v1.0 && git push origin v1.0
+   ```
+4. Install the APK on your phone (allow "install unknown apps"). It is signed with the debug key, which is fine for personal use.
+
+The workflow downloads the sherpa-onnx engine (`sherpa-onnx-1.11.4.aar`, Apache-2.0) by itself. If a run fails, open it and read the red step.
+
+## Build locally
+1. Put the official **sherpa-onnx Android AAR** (for example `sherpa-onnx-1.11.4.aar`) into `app/libs/`:
+   https://huggingface.co/csukuangfj/sherpa-onnx-libs/resolve/main/android/aar/sherpa-onnx-1.11.4.aar
 2. Open the folder in **Android Studio** (Koala or newer), sync, run on a device (Android 7.0+, ARM).
 3. Command line, once the wrapper exists: `./gradlew assembleDebug`
 
@@ -55,6 +67,6 @@ git branch -M main
 git remote add origin https://github.com/<your-username>/katha.git
 git push -u origin main
 ```
-(`app/libs/*.aar` is git-ignored by default; remove that line from `.gitignore` if you want to commit it.)
+(`app/libs/*.aar` is git-ignored on purpose: GitHub Actions downloads it for you.)
 
 Licensed under MIT.

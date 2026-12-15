@@ -27,9 +27,12 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
+val sherpaAar: File = fileTree("libs").matching { include("*.aar") }.files.firstOrNull()
+    ?: throw GradleException("Missing app/libs/sherpa-onnx-<version>.aar - see README (Build).")
+
 dependencies {
-    // Offline neural voices: put the official sherpa-onnx-<version>.aar into app/libs (see README)
-    implementation(fileTree(mapOf("dir" to "libs", "include" to listOf("*.aar"))))
+    // Offline neural voices engine: any sherpa-onnx-<version>.aar placed in app/libs (GitHub Actions downloads it)
+    implementation(files(sherpaAar))
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.android.material:material:1.12.0")
