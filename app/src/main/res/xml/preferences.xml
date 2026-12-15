@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory android:title="@string/pref_appearance">
+        <ListPreference
+            android:key="theme"
+            android:title="@string/pref_theme"
+            android:entries="@array/theme_entries"
+            android:entryValues="@array/theme_values"
+            android:defaultValue="system"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_voice">
+        <SwitchPreferenceCompat
+            android:key="use_offline"
+            android:title="@string/pref_use_offline"
+            android:summary="@string/pref_use_offline_sum"
+            android:defaultValue="true" />
+        <Preference
+            android:key="voice_library"
+            android:title="@string/pref_voice_library"
+            android:summary="@string/pref_voice_library_sum" />
+        <SwitchPreferenceCompat
+            android:key="wifi_only"
+            android:title="@string/pref_wifi_only"
+            android:summary="@string/pref_wifi_only_sum"
+            android:defaultValue="true" />
+        <Preference
+            android:key="system_tts"
+            android:title="@string/pref_system_tts" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_story">
+        <ListPreference
+            android:key="language"
+            android:title="@string/pref_language"
+            android:entries="@array/language_entries"
+            android:entryValues="@array/language_values"
+            android:defaultValue="auto"
+            app:useSimpleSummaryProvider="true" />
+        <SeekBarPreference
+            android:key="emotion_intensity"
+            android:title="@string/pref_emotion"
+            android:summary="@string/pref_emotion_sum"
+            android:defaultValue="100"
+            android:max="150"
+            app:min="0"
+            app:showSeekBarValue="true" />
+        <ListPreference
+            android:key="pause_length"
+            android:title="@string/pref_pause"
+            android:entries="@array/pause_entries"
+            android:entryValues="@array/pause_values"
+            android:defaultValue="normal"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_audio">
+        <ListPreference
+            android:key="audio_quality"
+            android:title="@string/pref_quality"
+            android:entries="@array/quality_entries"
+            android:entryValues="@array/quality_values"
+            android:defaultValue="96"
+            app:useSimpleSummaryProvider="true" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_about">
+        <Preference android:key="privacy" android:title="@string/pref_privacy" />
+        <Preference android:key="licenses" android:title="@string/pref_licenses" />
+        <Preference android:key="share" android:title="@string/pref_share" />
+        <Preference android:key="reset" android:title="@string/pref_reset" />
+        <Preference android:key="version" android:title="@string/pref_version" android:selectable="false" />
+    </PreferenceCategory>
+</PreferenceScreen>

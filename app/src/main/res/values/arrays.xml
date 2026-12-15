@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="theme_entries"><item>Follow system</item><item>Light</item><item>Dark</item></string-array>
+    <string-array name="theme_values"><item>system</item><item>light</item><item>dark</item></string-array>
+    <string-array name="language_entries"><item>Auto-detect (recommended)</item><item>English</item><item>हिन्दी (Hindi)</item><item>বাংলা (Bengali)</item></string-array>
+    <string-array name="language_values"><item>auto</item><item>en</item><item>hi</item><item>bn</item></string-array>
+    <string-array name="pause_entries"><item>Short</item><item>Normal</item><item>Long</item></string-array>
+    <string-array name="pause_values"><item>short</item><item>normal</item><item>long</item></string-array>
+    <string-array name="quality_entries"><item>Small file (64 kbps)</item><item>Balanced (96 kbps)</item><item>High (128 kbps)</item></string-array>
+    <string-array name="quality_values"><item>64</item><item>96</item><item>128</item></string-array>
+</resources>

@@ -10,6 +10,7 @@ import com.k2fsa.sherpa.onnx.OfflineTtsConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import com.k2fsa.sherpa.onnx.OfflineTtsVitsModelConfig
 import java.io.File
+import java.io.InputStream
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -22,12 +23,18 @@ class Clip(val samples: FloatArray, val sampleRate: Int)
  * Offline neural voices (Piper / VITS models) running through sherpa-onnx (Apache-2.0).
  *
  * Voice packs live in  <app files>/voices/<en|hi|bn>/  :
- *     model.onnx, tokens.txt, espeak-ng-data/   (espeak-ng-data may also sit in voices/ and be shared)
+ *     model.onnx, tokens.txt, espeak-ng-data/, pack.txt (id of the installed pack)
  *
- * Emotion is applied offline: playing a clip at a slightly different sample rate changes pitch,
- * and the model's own speed setting compensates, so tempo stays what the emotion asks for.
+ * One shared instance is used by the whole app (see [get]).
  */
-class OfflineVoice(private val context: Context) {
+class OfflineVoice private constructor(private val context: Context) {
+
+    companion object {
+        @Volatile private var instance: OfflineVoice? = null
+        fun get(context: Context): OfflineVoice = instance ?: synchronized(this) {
+            instance ?: OfflineVoice(context.applicationContext).also { instance = it }
+        }
+    }
 
     private val root = File(context.getExternalFilesDir(null), "voices")
     private val engines = HashMap<Lang, OfflineTts>()
@@ -36,8 +43,6 @@ class OfflineVoice(private val context: Context) {
     @Volatile private var playToken = 0
     @Volatile private var track: AudioTrack? = null
 
-    val voicesPath: String get() = root.absolutePath
-
     private fun dir(lang: Lang) = File(root, lang.name.lowercase())
 
     private fun espeakDir(lang: Lang): File? =
@@ -45,6 +50,11 @@ class OfflineVoice(private val context: Context) {
 
     fun isInstalled(lang: Lang): Boolean =
         File(dir(lang), "model.onnx").isFile && File(dir(lang), "tokens.txt").isFile && espeakDir(lang) != null
+
+    /** Id of the pack installed for this language (from the voice library), or null. */
+    fun installedPack(lang: Lang): String? =
+        if (!isInstalled(lang)) null
+        else File(dir(lang), "pack.txt").takeIf { it.isFile }?.readText()?.trim()
 
     @Synchronized
     private fun engine(lang: Lang): OfflineTts? {
@@ -72,7 +82,7 @@ class OfflineVoice(private val context: Context) {
         genExec.submit(Callable<Clip?> {
             val tts = engine(s.lang) ?: return@Callable null
             try {
-                // speed / pitch: the clip is played `pitch` times faster, so the model speaks slower to compensate
+                // The clip is played `pitch` times faster, so the model speaks slower to compensate.
                 val audio = tts.generate(text = s.text, sid = 0, speed = (speed / pitch).coerceIn(0.3f, 3.0f))
                 val out = FloatArray(audio.samples.size) { (audio.samples[it] * volume).coerceIn(-1f, 1f) }
                 Clip(out, (audio.sampleRate * pitch).toInt())
@@ -126,46 +136,59 @@ class OfflineVoice(private val context: Context) {
         try { track?.pause(); track?.flush() } catch (_: Exception) {}
     }
 
+    // ---- installing voice packs ------------------------------------------------------------
+
+    /** Clears the language folder so a new pack can be written into it. */
+    @Synchronized
+    fun beginInstall(lang: Lang): File {
+        engines.remove(lang)?.release()
+        val d = dir(lang)
+        d.deleteRecursively()
+        d.mkdirs()
+        return d
+    }
+
     /**
-     * Installs a voice pack from a .zip containing a *.onnx model, tokens.txt and an espeak-ng-data folder.
-     * Folder names inside the zip do not matter. Returns true when the voice is ready.
+     * Writes one archive entry into the pack folder. Only the model (*.onnx), tokens.txt and
+     * espeak-ng-data are kept; folder names inside the archive do not matter.
      */
+    fun installEntry(dir: File, rawName: String, input: InputStream) {
+        val name = rawName.replace('\\', '/')
+        val leaf = name.substringAfterLast('/')
+        val rel = when {
+            name.contains("espeak-ng-data/") -> "espeak-ng-data/" + name.substringAfter("espeak-ng-data/")
+            leaf.endsWith(".onnx") -> "model.onnx"
+            leaf == "tokens.txt" -> "tokens.txt"
+            else -> return
+        }
+        val out = File(dir, rel).canonicalFile
+        if (!out.path.startsWith(dir.canonicalPath)) return // blocks zip-slip paths
+        out.parentFile?.mkdirs()
+        out.outputStream().use { input.copyTo(it) }
+    }
+
+    fun finishInstall(lang: Lang, packId: String): Boolean {
+        if (isInstalled(lang)) File(dir(lang), "pack.txt").writeText(packId)
+        return isInstalled(lang)
+    }
+
     fun importZip(lang: Lang, uri: Uri): Boolean {
-        val d = dir(lang).apply { mkdirs() }
-        val base = d.canonicalPath
+        val d = beginInstall(lang)
         context.contentResolver.openInputStream(uri)?.use { raw ->
             ZipInputStream(raw.buffered()).use { zip ->
                 var e = zip.nextEntry
                 while (e != null) {
-                    if (!e.isDirectory) {
-                        val name = e.name.replace('\\', '/')
-                        val leaf = name.substringAfterLast('/')
-                        val rel = when {
-                            name.contains("espeak-ng-data/") -> "espeak-ng-data/" + name.substringAfter("espeak-ng-data/")
-                            leaf.endsWith(".onnx") -> "model.onnx"
-                            leaf == "tokens.txt" -> "tokens.txt"
-                            else -> null
-                        }
-                        if (rel != null) {
-                            val out = File(d, rel).canonicalFile
-                            if (out.path.startsWith(base)) { // blocks zip-slip paths
-                                out.parentFile?.mkdirs()
-                                out.outputStream().use { zip.copyTo(it) }
-                            }
-                        }
-                    }
+                    if (!e.isDirectory) installEntry(d, e.name, zip)
                     e = zip.nextEntry
                 }
             }
         }
-        synchronized(this) { engines.remove(lang)?.release() }
-        return isInstalled(lang)
+        return finishInstall(lang, "custom")
     }
 
-    fun release() {
-        stop()
-        genExec.shutdownNow()
-        playExec.shutdownNow()
-        synchronized(this) { engines.values.forEach { it.release() }; engines.clear() }
+    @Synchronized
+    fun remove(lang: Lang) {
+        engines.remove(lang)?.release()
+        dir(lang).deleteRecursively()
     }
 }
