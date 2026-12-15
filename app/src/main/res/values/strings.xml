@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Katha</string>
+    <string name="tagline">An emotional storyteller in English, हिन्दी and বাংলা</string>
+    <string name="hint">Paste a story below and tap Play.</string>
+    <string name="story_hint">Type or paste a story in English, Hindi or Bengali</string>
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="resume">Resume</string>
+    <string name="stop">Stop</string>
+    <string name="speed">Speed</string>
+    <string name="voices">Install or change voices</string>
+    <string name="tts_failed">Text-to-speech could not start on this device.</string>
+    <string name="missing_voice">No %1$s voice installed. Tap “Install or change voices” to add one.</string>
+    <string name="open_tts_manually">Open Settings → System → Languages → Text-to-speech output.</string>
+
+    <string name="sample_en">Once upon a time, a little fox named Milo lived at the edge of a quiet forest. He was happy and loved to laugh with his friends. One night, a dark shadow crept over the trees. Milo was terrified! He called for help, but nobody answered. Alone and heartbroken, he began to cry. Then, suddenly, a warm light appeared… his mother had found him! Milo ran into her arms, and they smiled all the way home.</string>
+    <string name="sample_hi">एक छोटे से गाँव में रवि नाम का लड़का रहता था। वह बहुत खुश रहता था और हर दिन हँसता था। एक रात अचानक तेज़ आँधी आई। चारों ओर अंधेरा था और रवि को बहुत डर लगा! उसने अपनी माँ को पुकारा, लेकिन कोई जवाब नहीं आया। वह अकेला था और उसकी आँखों में आँसू आ गए। तभी दरवाज़े पर दस्तक हुई… माँ खड़ी थीं! रवि दौड़कर उनसे लिपट गया, और दोनों मुस्कुराने लगे।</string>
+    <string name="sample_bn">এক গ্রামে রিয়া নামে একটা ছোট্ট মেয়ে থাকত। সে সবসময় হাসিখুশি থাকত। একদিন রাতে হঠাৎ ঘন অন্ধকার নেমে এল। রিয়ার খুব ভয় করল! সে মাকে ডাকল, কিন্তু কেউ সাড়া দিল না। একা ঘরে তার চোখে জল এসে গেল। তারপর দরজায় টোকা পড়ল… মা ফিরে এসেছেন! রিয়া ছুটে গিয়ে মাকে জড়িয়ে ধরল, আর দুজনেই আনন্দে হেসে উঠল।</string>
+    <string name="use_offline">Use offline human voices when installed</string>
+    <string name="import_voice">Import offline voice pack (.zip)</string>
+    <string name="import_for">Voice pack language</string>
+    <string name="importing">Importing voice pack…</string>
+    <string name="import_ok">%1$s offline voice installed.</string>
+    <string name="import_fail">The zip needs a .onnx model, tokens.txt and an espeak-ng-data folder.</string>
+    <string name="offline_status">Offline voices: %1$s</string>
+    <string name="engine_offline">Offline voice</string>
+    <string name="engine_system">System voice</string>
+</resources>
