@@ -14,12 +14,13 @@ import java.nio.ByteOrder
  * (Android has no built-in MP3 encoder, and M4A plays everywhere.)
  */
 object AudioExporter {
-    private const val RATE = 24000
+    private const val RATE = 32000
 
     fun export(
         teller: Storyteller, text: String, out: File, cacheDir: File,
         cancelled: () -> Boolean, progress: (Int, Int) -> Unit
     ): Boolean {
+        teller.resetParlerState()
         val list = teller.analyze(text)
         if (list.isEmpty()) return false
         val parts = ArrayList<ShortArray>()
@@ -28,7 +29,7 @@ object AudioExporter {
             progress(i + 1, list.size)
             val r = teller.renderSentence(s, cacheDir)
             if (r != null) parts.add(resample(r.first, r.second, RATE))
-            val gap = (teller.pauseFor(s.emotion) / teller.speed * RATE / 1000).toInt()
+            val gap = (teller.pauseAfter(list, i) / teller.speed * RATE / 1000).toInt()
             parts.add(ShortArray(gap.coerceAtLeast(0)))
         }
         val total = parts.sumOf { it.size }
@@ -55,10 +56,10 @@ object AudioExporter {
         return out
     }
 
-    /** Reads a 16-bit PCM WAV file (as written by Android's text-to-speech). */
-    fun readWav(f: File): Pair<ShortArray, Int>? {
-        if (!f.isFile) return null
-        val b = f.readBytes()
+    fun readWav(f: File): Pair<ShortArray, Int>? = if (f.isFile) parseWav(f.readBytes()) else null
+
+    /** Parses a 16-bit PCM WAV (as written by Android's text-to-speech or the Parler server). */
+    fun parseWav(b: ByteArray): Pair<ShortArray, Int>? {
         if (b.size < 44) return null
         val bb = ByteBuffer.wrap(b).order(ByteOrder.LITTLE_ENDIAN)
         var pos = 12

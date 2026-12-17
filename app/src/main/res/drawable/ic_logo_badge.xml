@@ -3,9 +3,9 @@
     <item>
         <shape android:shape="rectangle">
             <corners android:radius="14dp" />
-            <gradient android:angle="315" android:startColor="#1B1740" android:endColor="#4A3AA6" />
+            <gradient android:angle="315" android:startColor="#0F1235" android:endColor="#4338CA" />
         </shape>
     </item>
     <item android:drawable="@drawable/ic_launcher_foreground"
-        android:left="-9dp" android:top="-9dp" android:right="-9dp" android:bottom="-9dp" />
+        android:left="-12dp" android:top="-12dp" android:right="-12dp" android:bottom="-12dp" />
 </layer-list>

@@ -1,18 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- An open book with sound waves rising from its pages: a story being told aloud. -->
+<!-- Katha mark: a voice waveform rising from an open book. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:translateY="8">
-        <path android:pathData="M47.6,32.3A10,10 0 0 1 60.4,32.3"
-            android:strokeColor="#FFFFB547" android:strokeWidth="3.4" android:strokeLineCap="round" />
-        <path android:pathData="M42.4,26.2A18,18 0 0 1 65.6,26.2"
-            android:strokeColor="#CCFFB547" android:strokeWidth="3.4" android:strokeLineCap="round" />
-        <path android:pathData="M37.3,20.1A26,26 0 0 1 70.7,20.1"
-            android:strokeColor="#88FFB547" android:strokeWidth="3.4" android:strokeLineCap="round" />
-        <path android:fillColor="#FFF4E0BE" android:pathData="M54,70L28,63.5L28,40L54,46.5Z" />
-        <path android:fillColor="#FFFFF3DF" android:pathData="M54,70L80,63.5L80,40L54,46.5Z" />
-        <path android:pathData="M54,46.5L54,70" android:strokeColor="#FFC9A66B" android:strokeWidth="1.6" />
-        <path android:fillColor="#FFFFB547" android:pathData="M25,66L54,74L83,66L83,69L54,77L25,69Z" />
-    </group>
+    <path android:pathData="M38,33L38,43" android:strokeColor="#FFFFC857" android:strokeWidth="5.2" android:strokeLineCap="round" />
+    <path android:pathData="M46,27L46,49" android:strokeColor="#FFFFC857" android:strokeWidth="5.2" android:strokeLineCap="round" />
+    <path android:pathData="M54,21L54,55" android:strokeColor="#FFFFE2A3" android:strokeWidth="5.2" android:strokeLineCap="round" />
+    <path android:pathData="M62,27L62,49" android:strokeColor="#FFFFC857" android:strokeWidth="5.2" android:strokeLineCap="round" />
+    <path android:pathData="M70,33L70,43" android:strokeColor="#FFFFC857" android:strokeWidth="5.2" android:strokeLineCap="round" />
+    <path android:fillColor="#FFDCD9FF" android:pathData="M53,68C47,63 39,61 30,63L30,81C39,79 47,81 53,86Z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M55,68C61,63 69,61 78,63L78,81C69,79 61,81 55,86Z" />
 </vector>

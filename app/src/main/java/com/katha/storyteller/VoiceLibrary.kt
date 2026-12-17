@@ -15,8 +15,7 @@ data class VoicePack(
     val title: String,
     val detail: String,
     val sizeMb: Int,
-    val url: String,
-    val experimental: Boolean = false
+    val url: String
 )
 
 /** Open-source voices published as ready-to-use packs by the sherpa-onnx project. */
@@ -24,19 +23,22 @@ object VoiceCatalog {
     private const val BASE = "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/"
 
     val packs: List<VoicePack> = listOf(
-        VoicePack("en-lessac", Lang.EN, "English · Lessac", "Clear, warm narrator. Piper, medium quality.", 65,
+        VoicePack("en-lessac", Lang.EN, "Lessac", "Clear, warm narrator. Piper, medium quality.", 65,
             BASE + "vits-piper-en_US-lessac-medium.tar.bz2"),
-        VoicePack("en-ryan", Lang.EN, "English · Ryan", "Friendly male storyteller. Piper, medium quality.", 65,
+        VoicePack("en-ryan", Lang.EN, "Ryan", "Friendly male storyteller. Piper, medium quality.", 65,
             BASE + "vits-piper-en_US-ryan-medium.tar.bz2"),
-        VoicePack("hi-pratham", Lang.HI, "हिन्दी · Pratham", "Male voice. Piper, medium quality.", 65,
+        VoicePack("hi-pratham", Lang.HI, "Pratham", "Male voice. Piper, medium quality.", 65,
             BASE + "vits-piper-hi_IN-pratham-medium.tar.bz2"),
-        VoicePack("hi-priyamvada", Lang.HI, "हिन्दी · Priyamvada", "Female voice. Piper, medium quality.", 65,
+        VoicePack("hi-priyamvada", Lang.HI, "Priyamvada", "Female voice. Piper, medium quality.", 65,
             BASE + "vits-piper-hi_IN-priyamvada-medium.tar.bz2"),
-        VoicePack("hi-rohan", Lang.HI, "हिन्दी · Rohan", "Male voice. Piper, medium quality.", 65,
+        VoicePack("hi-rohan", Lang.HI, "Rohan", "Male voice. Piper, medium quality.", 65,
             BASE + "vits-piper-hi_IN-rohan-medium.tar.bz2"),
-        VoicePack("bn-mimic3", Lang.BN, "বাংলা · Mimic3", "Multi-speaker Bengali voice, lower quality. If the download fails, use a link below.", 0,
-            BASE + "vits-mimic3-bn-multi_low.tar.bz2", experimental = true)
+        VoicePack("bn-mimic3", Lang.BN, "Mimic3 (experimental)",
+            "Lower-quality Bengali voice; the download link is unverified. For natural Bengali use Indic Parler-TTS.", 0,
+            BASE + "vits-mimic3-bn-multi_low.tar.bz2")
     )
+
+    fun find(id: String): VoicePack? = packs.firstOrNull { it.id == id }
 }
 
 object VoiceDownloader {
@@ -54,7 +56,7 @@ object VoiceDownloader {
                 connectTimeout = 15000
                 readTimeout = 30000
                 instanceFollowRedirects = true
-                setRequestProperty("User-Agent", "Katha/1.2")
+                setRequestProperty("User-Agent", "Katha/1.3")
             }
             if (conn.responseCode !in 200..299) {
                 throw IOException("the server answered ${conn.responseCode}. The link may be outdated.")
@@ -79,7 +81,7 @@ object VoiceDownloader {
                 }
             }
             onProgress(-1)
-            val dir = offline.beginInstall(lang)
+            val dir = offline.beginInstall(packId)
             val path = url.lowercase().substringBefore('?')
             if (path.endsWith(".zip")) {
                 ZipInputStream(tmp.inputStream().buffered()).use { z ->
@@ -98,7 +100,8 @@ object VoiceDownloader {
                     }
                 }
             }
-            if (!offline.finishInstall(lang, packId)) {
+            if (!offline.finishInstall(packId, lang)) {
+                offline.remove(packId)
                 throw IOException("the pack needs a .onnx model, tokens.txt and an espeak-ng-data folder.")
             }
             return true

@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Katha</string>
-    <string name="tagline">Stories told with feeling</string>
-    <string name="hint">Paste a story below, then press Play.</string>
     <string name="story_hint">Your story (English, हिन्दी or বাংলা)</string>
-    <string name="try_sample">Try a sample</string>
     <string name="play">Play</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="stop">Stop</string>
-    <string name="speed">Reading speed</string>
     <string name="save_audio">Save audio</string>
     <string name="voices">Voices</string>
     <string name="settings">Settings</string>
@@ -17,10 +13,6 @@
     <string name="tts_failed">Text-to-speech could not start on this device.</string>
     <string name="missing_voice">No %1$s voice installed. Open Voices to download one.</string>
     <string name="open_tts_manually">Open Settings → System → Languages → Text-to-speech output.</string>
-    <string name="engine_offline">Offline voice</string>
-    <string name="engine_system">System voice</string>
-    <string name="offline_status">Human voices: %1$s</string>
-    <string name="offline_none_hint">Tap Voices to download natural, offline human voices.</string>
     <string name="empty_story">Write or paste a story first.</string>
     <string name="saving_audio">Saving audio…</string>
     <string name="saving_progress">Sentence %1$d of %2$d</string>
@@ -30,7 +22,6 @@
     <string name="share">Share</string>
 
     <string name="voices_title">Voice library</string>
-    <string name="voices_intro">Download a human-sounding voice once, then listen offline. Voices are open source and run fully on your phone.</string>
     <string name="download">Download</string>
     <string name="remove">Remove</string>
     <string name="installed">Installed ✓</string>
@@ -56,19 +47,13 @@
 
     <string name="pref_appearance">Appearance</string>
     <string name="pref_theme">Theme</string>
-    <string name="pref_voice">Voice</string>
-    <string name="pref_use_offline">Use offline human voices</string>
-    <string name="pref_use_offline_sum">Speak with downloaded voices when available, otherwise use the system voice.</string>
     <string name="pref_voice_library">Voice library</string>
     <string name="pref_voice_library_sum">Download or remove human-sounding voices</string>
     <string name="pref_wifi_only">Ask before using mobile data</string>
     <string name="pref_wifi_only_sum">Voice downloads are large</string>
     <string name="pref_system_tts">System text-to-speech settings</string>
-    <string name="pref_story">Storytelling</string>
     <string name="pref_language">Story language</string>
     <string name="pref_emotion">Emotion strength</string>
-    <string name="pref_emotion_sum">How strongly the voice changes with feelings (100 = normal)</string>
-    <string name="pref_pause">Pauses between sentences</string>
     <string name="pref_audio">Saved audio</string>
     <string name="pref_quality">Audio quality</string>
     <string name="pref_about">About</string>
@@ -77,15 +62,65 @@
     <string name="pref_share">Share Katha</string>
     <string name="pref_reset">Reset settings</string>
     <string name="pref_version">Version</string>
-    <string name="privacy_text">Your stories never leave your phone. Katha uses the internet only when you download a voice pack. There are no accounts, ads or analytics.</string>
     <string name="share_text">I’m using Katha, an offline storyteller that reads stories aloud in English, Hindi and Bengali with real emotion.</string>
     <string name="reset_title">Reset all settings?</string>
     <string name="reset_msg">Your downloaded voices are kept.</string>
     <string name="reset">Reset</string>
     <string name="close">Close</string>
-    <string name="licenses_text">Katha – MIT License\n\nsherpa-onnx (speech engine) – Apache-2.0\nPiper (voice models) – MIT; each voice keeps the licence of its training data (see the voice’s model card, e.g. CC BY-SA 4.0)\neSpeak NG data – GPL-3.0\nApache Commons Compress – Apache-2.0\nAndroidX and Material Components – Apache-2.0</string>
 
     <string name="sample_en">Once upon a time, a little fox named Milo lived at the edge of a quiet forest. He was happy and loved to laugh with his friends. One night, a dark shadow crept over the trees. Milo was terrified! He called for help, but nobody answered. Alone and heartbroken, he began to cry. Then, suddenly, a warm light appeared… his mother had found him! Milo ran into her arms, and they smiled all the way home.</string>
     <string name="sample_hi">एक छोटे से गाँव में रवि नाम का लड़का रहता था। वह बहुत खुश रहता था और हर दिन हँसता था। एक रात अचानक तेज़ आँधी आई। चारों ओर अंधेरा था और रवि को बहुत डर लगा! उसने अपनी माँ को पुकारा, लेकिन कोई जवाब नहीं आया। वह अकेला था और उसकी आँखों में आँसू आ गए। तभी दरवाज़े पर दस्तक हुई… माँ खड़ी थीं! रवि दौड़कर उनसे लिपट गया, और दोनों मुस्कुराने लगे।</string>
     <string name="sample_bn">এক গ্রামে রিয়া নামে একটা ছোট্ট মেয়ে থাকত। সে সবসময় হাসিখুশি থাকত। একদিন রাতে হঠাৎ ঘন অন্ধকার নেমে এল। রিয়ার খুব ভয় করল! সে মাকে ডাকল, কিন্তু কেউ সাড়া দিল না। একা ঘরে তার চোখে জল এসে গেল। তারপর দরজায় টোকা পড়ল… মা ফিরে এসেছেন! রিয়া ছুটে গিয়ে মাকে জড়িয়ে ধরল, আর দুজনেই আনন্দে হেসে উঠল।</string>
+
+    <string name="tagline">Stories told with real feeling</string>
+    <string name="hint">Paste a story below, then press Play.</string>
+    <string name="speed">Pace</string>
+    <string name="try_sample">Quick start</string>
+    <string name="paste">Paste</string>
+    <string name="clear">Clear</string>
+    <string name="voice_row_title">Voice</string>
+    <string name="pace_slow">Slow</string>
+    <string name="pace_relaxed">Relaxed</string>
+    <string name="pace_natural">Natural</string>
+    <string name="pace_brisk">Brisk</string>
+    <string name="pace_fast">Fast</string>
+    <string name="engine_parler">Indic Parler-TTS</string>
+    <string name="engine_offline">Offline voice</string>
+    <string name="engine_system">System voice</string>
+    <string name="parler_unreachable">Can’t reach the Indic Parler-TTS server. Using another voice for now.</string>
+    <string name="voices_intro">Choose how each language is spoken. Indic Parler-TTS is the most realistic and emotional, offline voices work without internet, and the system voice is always available.</string>
+    <string name="voice_auto">Automatic</string>
+    <string name="voice_auto_detail">Best available: Indic Parler-TTS, then an offline voice, then the system voice.</string>
+    <string name="voice_system_detail">Your phone’s built-in text-to-speech.</string>
+    <string name="parler_detail">Most realistic, with real emotion. Runs on your own server.</string>
+    <string name="parler_ready">Server set ✓</string>
+    <string name="parler_not_ready">Server not set up</string>
+    <string name="setup">Set up</string>
+    <string name="speaker">Speaker</string>
+    <string name="choose_speaker">Choose a speaker</string>
+    <string name="selected_voice">Voice selected.</string>
+    <string name="need_install">Download this voice first.</string>
+
+    <string name="pref_voice">Voice and realism</string>
+    <string name="pref_natural">Natural pacing</string>
+    <string name="pref_natural_sum">Human rhythm: varied pauses, breaths between paragraphs, slight changes in pace.</string>
+    <string name="pref_parler">Indic Parler-TTS (most realistic)</string>
+    <string name="pref_parler_url">Server address</string>
+    <string name="pref_parler_token">Access token (optional)</string>
+    <string name="pref_speaker_en">English speaker</string>
+    <string name="pref_speaker_hi">Hindi speaker</string>
+    <string name="pref_speaker_bn">Bengali speaker</string>
+    <string name="pref_parler_test">Test connection</string>
+    <string name="pref_parler_help">How to set up the server</string>
+    <string name="parler_url_empty">Not set. Example: https://my-server.example.com</string>
+    <string name="parler_token_empty">Not set</string>
+    <string name="parler_testing">Testing the connection…</string>
+    <string name="parler_ok">Connected: %1$s</string>
+    <string name="parler_fail">Could not connect: %1$s</string>
+    <string name="parler_help_text">Indic Parler-TTS (AI4Bharat) has about 0.9 billion parameters, so it runs on a computer or cloud GPU, not on the phone.\n\n1. Open the Katha server notebook (server/Katha_Parler_Server.ipynb) in Google Colab, choose a GPU runtime and run all cells. Or run server/server.py on your own machine.\n2. Accept the model terms once on the Hugging Face model page.\n3. Paste the address (and token) the server prints here, then tap Test connection.\n\nYour story text is sent to that server to be spoken. Use your own server if the story is private.</string>
+    <string name="pref_emotion_sum">How strongly the voice reacts to feelings (100 = normal)</string>
+    <string name="pref_pause">Pause length</string>
+    <string name="pref_story">Storytelling</string>
+    <string name="privacy_text">Your stories stay on your phone, except: if you turn on Indic Parler-TTS, each sentence is sent to the server address you entered; and the app uses the internet to download voice packs when you ask. There are no accounts, ads or analytics.</string>
+    <string name="licenses_text">Katha – MIT License\n\nIndic Parler-TTS (AI4Bharat) – Apache-2.0; Parler-TTS (Hugging Face) – Apache-2.0\nsherpa-onnx (offline engine) – Apache-2.0\nPiper (offline voice models) – MIT; each voice keeps the licence of its training data (see the voice’s model card, e.g. CC BY-SA 4.0)\neSpeak NG data – GPL-3.0\nApache Commons Compress – Apache-2.0\nAndroidX and Material Components – Apache-2.0</string>
 </resources>

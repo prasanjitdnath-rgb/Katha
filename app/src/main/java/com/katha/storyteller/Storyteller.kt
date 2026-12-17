@@ -8,6 +8,7 @@ import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
@@ -15,38 +16,44 @@ import java.util.concurrent.Future
 import java.util.concurrent.TimeUnit
 import kotlin.random.Random
 
-data class Sentence(val text: String, val lang: Lang, val emotion: Emotion)
+data class Sentence(val text: String, val lang: Lang, val emotion: Emotion, val paragraphEnd: Boolean = false)
+
+enum class VoiceEngine { PARLER, OFFLINE, SYSTEM }
 
 /**
- * Reads a story sentence by sentence. Each sentence is spoken with the offline neural voice for its
- * language when a voice pack is installed (and enabled in Settings), otherwise with the system text-to-speech.
- * Speed, pitch, volume and pause length follow the sentence's detected emotion and the user's emotion-strength setting.
+ * Reads a story sentence by sentence. For every sentence the voice is chosen per language
+ * (Indic Parler-TTS server, an offline voice pack, or the system voice) and shaped by the detected emotion.
+ * With natural pacing on, pauses and speed vary slightly the way a human narrator's do.
  */
 class Storyteller(context: Context, private val listener: Listener) : TextToSpeech.OnInitListener {
 
     interface Listener {
         fun onReady(ok: Boolean)
-        fun onSentence(index: Int, total: Int, sentence: Sentence, offline: Boolean)
+        fun onSentence(index: Int, total: Int, sentence: Sentence, engine: VoiceEngine)
         fun onFinished()
         fun onMissingVoice(lang: Lang)
+        fun onNotice(message: String)
     }
 
-    val prefs = Prefs(context)
-    val offline = OfflineVoice.get(context)
+    private val appContext = context.applicationContext
+    val prefs = Prefs(appContext)
+    val offline = OfflineVoice.get(appContext)
 
-    private val tts = TextToSpeech(context.applicationContext, this)
+    private val tts = TextToSpeech(appContext, this)
     private val main = Handler(Looper.getMainLooper())
-    private val waiter = Executors.newSingleThreadExecutor()
+    private val waiter = Executors.newCachedThreadPool()
+    private val net = Executors.newFixedThreadPool(2)
     private val prepared = HashMap<Int, Future<Clip?>>()
     private val exportLatches = ConcurrentHashMap<String, CountDownLatch>()
     private var sentences: List<Sentence> = emptyList()
     private var current = 0
     private var generation = 0
     private var ready = false
+    @Volatile private var parlerFailed = false
     private val warned = mutableSetOf<Lang>()
 
     /** 0.6 (slow) to 1.5 (fast) */
-    var speed = 1.0f
+    var speed = 0.95f
 
     override fun onInit(status: Int) {
         ready = status == TextToSpeech.SUCCESS
@@ -70,7 +77,36 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         main.post { advance(gen, idx) }
     }
 
-    // ---- emotion shaping -----------------------------------------------------------------------
+    // ---- which voice speaks -------------------------------------------------------------------------
+
+    private class Plan(val engine: VoiceEngine, val packId: String? = null)
+
+    private fun plan(lang: Lang): Plan {
+        val choice = prefs.voiceChoice(lang)
+        val parlerOk = prefs.parlerConfigured && !parlerFailed
+        if (choice == "system") return Plan(VoiceEngine.SYSTEM)
+        if (choice == "parler" && parlerOk) return Plan(VoiceEngine.PARLER)
+        if (choice.startsWith("pack:")) {
+            val id = choice.removePrefix("pack:")
+            if (offline.isInstalled(id)) return Plan(VoiceEngine.OFFLINE, id)
+        }
+        if (choice == "auto" && parlerOk) return Plan(VoiceEngine.PARLER)
+        val pack = offline.installedPacks(lang).firstOrNull()
+        return if (pack != null) Plan(VoiceEngine.OFFLINE, pack) else Plan(VoiceEngine.SYSTEM)
+    }
+
+    /** Short text for the UI, e.g. "Indic Parler-TTS · Divya". */
+    fun describe(lang: Lang): String {
+        val p = plan(lang)
+        return when (p.engine) {
+            VoiceEngine.PARLER -> "${appContext.getString(R.string.engine_parler)} · ${prefs.speaker(lang)}"
+            VoiceEngine.OFFLINE ->
+                "${appContext.getString(R.string.engine_offline)} · ${VoiceCatalog.find(p.packId!!)?.title ?: p.packId}"
+            VoiceEngine.SYSTEM -> appContext.getString(R.string.engine_system)
+        }
+    }
+
+    // ---- emotion shaping and human pacing ---------------------------------------------------------
 
     private class Shape(val rate: Float, val pitch: Float, val volume: Float, val pauseMs: Long)
 
@@ -85,31 +121,49 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         )
     }
 
-    fun pauseFor(e: Emotion): Long = shape(e).pauseMs
+    // The neural voices only get a very small pitch change; larger shifts make them sound artificial.
+    private fun softPitch(pitch: Float) = 1f + (pitch - 1f) * 0.12f
 
-    private fun softPitch(pitch: Float) = 1f + (pitch - 1f) * 0.35f // gentle, so voices never sound squeaky
+    private fun jitter(): Float = if (prefs.naturalPacing) 1f + (Random.nextFloat() - 0.5f) * 0.08f else 1f
+
+    /** Pause after sentence i, in milliseconds (before dividing by the speed). */
+    fun pauseAfter(list: List<Sentence>, i: Int): Long {
+        val s = list.getOrNull(i) ?: return 300L
+        val base = shape(s.emotion).pauseMs.toFloat()
+        if (!prefs.naturalPacing) return base.toLong()
+        var p = base * (0.8f + Random.nextFloat() * 0.5f)
+        if (s.text.endsWith("…") || s.text.endsWith("...")) p *= 1.4f
+        if (s.paragraphEnd) p += 550f * prefs.pauseScale
+        if (i % 5 == 4) p += 120f // a small breath every few sentences
+        return p.toLong()
+    }
 
     private fun advance(gen: Int, idx: Int) {
         if (gen != generation) return
-        val pause = (sentences.getOrNull(idx)?.emotion?.let { shape(it).pauseMs } ?: 300L) / speed
+        val pause = pauseAfter(sentences, idx) / speed
         main.postDelayed({ if (gen == generation) speakAt(idx + 1) }, pause.toLong())
     }
 
-    // ---- analysis ------------------------------------------------------------------------------
+    // ---- analysis ------------------------------------------------------------------------------------
 
     fun analyze(text: String): List<Sentence> {
         val forced = prefs.forcedLang
-        return Regex("[^.!?।॥…\\n]+[.!?।॥…]*[\"'”’)]*").findAll(text)
-            .map { it.value.trim() }
-            .filter { it.any(Char::isLetter) }
-            .map { Sentence(it, forced ?: EmotionDetector.detectLang(it), EmotionDetector.detect(it)) }
-            .toList()
+        val out = ArrayList<Sentence>()
+        for (m in Regex("[^.!?।॥…\\n]+[.!?।॥…]*[\"'”’)]*").findAll(text)) {
+            val t = m.value.trim()
+            if (t.none(Char::isLetter)) continue
+            val tail = text.substring(m.range.last + 1).take(6)
+            val paragraphEnd = tail.trimStart(' ', '\t', '\r').startsWith("\n")
+            out.add(Sentence(t, forced ?: EmotionDetector.detectLang(t), EmotionDetector.detect(t), paragraphEnd))
+        }
+        return out
     }
 
-    // ---- playback ------------------------------------------------------------------------------
+    // ---- playback ----------------------------------------------------------------------------------
 
     fun play(text: String) {
         stop()
+        parlerFailed = false
         sentences = analyze(text)
         if (sentences.isEmpty()) { listener.onFinished(); return }
         speakAt(0)
@@ -127,37 +181,60 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         prepared.clear()
     }
 
-    private fun usesOffline(s: Sentence) = prefs.useOffline && offline.isInstalled(s.lang)
-
     private fun speakAt(index: Int) {
         if (index >= sentences.size) { current = 0; listener.onFinished(); return }
         current = index
         val s = sentences[index]
-        val useOffline = usesOffline(s)
-        listener.onSentence(index, sentences.size, s, useOffline)
-        if (useOffline) speakOffline(index, s) else speakSystem(index, s)
+        val p = plan(s.lang)
+        listener.onSentence(index, sentences.size, s, p.engine)
+        if (p.engine == VoiceEngine.SYSTEM) speakSystem(index, s) else speakClip(index, s, p)
     }
 
-    private fun prepare(index: Int): Future<Clip?> {
-        val s = sentences[index]
+    private fun prepareFor(s: Sentence, p: Plan): Future<Clip?> {
         val sh = shape(s.emotion)
-        return offline.prepare(s, speed * sh.rate, softPitch(sh.pitch), sh.volume)
+        return when (p.engine) {
+            VoiceEngine.PARLER -> {
+                val url = prefs.parlerUrl
+                val token = prefs.parlerToken
+                val caption = ParlerStyle.description(prefs.speaker(s.lang), s.emotion, speed, prefs.emotionIntensity)
+                net.submit(Callable<Clip?> {
+                    try { ParlerClient.synthesize(url, token, s.text, caption) } catch (e: Exception) { null }
+                })
+            }
+            VoiceEngine.OFFLINE ->
+                offline.prepare(p.packId!!, s, speed * sh.rate * jitter(), softPitch(sh.pitch), sh.volume)
+            VoiceEngine.SYSTEM -> net.submit(Callable<Clip?> { null })
+        }
     }
 
-    private fun prefetch(index: Int) {
-        val s = sentences.getOrNull(index) ?: return
-        if (usesOffline(s) && !prepared.containsKey(index)) prepared[index] = prepare(index)
+    private fun prefetch(from: Int, count: Int) {
+        for (i in from until minOf(from + count, sentences.size)) {
+            if (prepared.containsKey(i)) continue
+            val p = plan(sentences[i].lang)
+            if (p.engine != VoiceEngine.SYSTEM) prepared[i] = prepareFor(sentences[i], p)
+        }
     }
 
-    private fun speakOffline(index: Int, s: Sentence) {
+    private fun speakClip(index: Int, s: Sentence, p: Plan) {
         val gen = generation
-        val job = prepared.remove(index) ?: prepare(index)
-        prefetch(index + 1) // synthesize the next sentence while this one plays
+        val job = prepared.remove(index) ?: prepareFor(s, p)
+        prefetch(index + 1, if (p.engine == VoiceEngine.PARLER) 2 else 1) // prepare ahead while this one plays
         waiter.execute {
             val clip = try { job.get() } catch (_: Exception) { null }
             main.post {
                 if (gen != generation) return@post
-                if (clip == null) { speakSystem(index, s); return@post } // fall back to the system voice
+                if (clip == null) {
+                    if (p.engine == VoiceEngine.PARLER) {
+                        parlerFailed = true
+                        prepared.values.forEach { it.cancel(true) }
+                        prepared.clear()
+                        listener.onNotice(appContext.getString(R.string.parler_unreachable))
+                        speakAt(index) // picks the next best voice
+                    } else {
+                        speakSystem(index, s)
+                    }
+                    return@post
+                }
                 offline.play(clip) { completed -> if (completed) main.post { advance(gen, index) } }
             }
         }
@@ -167,8 +244,8 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         if (!applyVoice(s.lang)) { advance(generation, index); return }
         val sh = shape(s.emotion)
         val quoted = s.text.startsWith("\"") || s.text.startsWith("“")
-        tts.setSpeechRate((speed * sh.rate).coerceIn(0.3f, 2.0f))
-        tts.setPitch((sh.pitch + (if (quoted) 0.08f else 0f) + Random.nextFloat() * 0.1f - 0.05f).coerceIn(0.5f, 2.0f))
+        tts.setSpeechRate((speed * sh.rate * jitter()).coerceIn(0.3f, 2.0f))
+        tts.setPitch((sh.pitch + (if (quoted) 0.06f else 0f) + Random.nextFloat() * 0.06f - 0.03f).coerceIn(0.5f, 2.0f))
         val params = Bundle().apply { putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, sh.volume) }
         tts.speak(s.text, TextToSpeech.QUEUE_FLUSH, params, "u$generation-$index")
     }
@@ -195,22 +272,31 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         return true
     }
 
-    // ---- saving audio ----------------------------------------------------------------------------
+    // ---- saving audio -------------------------------------------------------------------------------
+
+    private fun toPcm(c: Clip): Pair<ShortArray, Int> =
+        Pair(ShortArray(c.samples.size) { (c.samples[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() }, c.sampleRate)
 
     /**
      * Renders one sentence to 16-bit PCM for saving. Call from a background thread while nothing is playing.
      * Returns the samples and their sample rate, or null if no voice could speak it.
      */
     fun renderSentence(s: Sentence, cacheDir: File): Pair<ShortArray, Int>? {
-        val sh = shape(s.emotion)
-        if (usesOffline(s)) {
-            val clip = try { offline.prepare(s, speed * sh.rate, softPitch(sh.pitch), sh.volume).get() } catch (_: Exception) { null }
-            if (clip != null) {
-                val pcm = ShortArray(clip.samples.size) { (clip.samples[it] * 32767f).toInt().coerceIn(-32768, 32767).toShort() }
-                return Pair(pcm, clip.sampleRate)
+        var p = plan(s.lang)
+        if (p.engine != VoiceEngine.SYSTEM) {
+            val clip = try { prepareFor(s, p).get() } catch (_: Exception) { null }
+            if (clip != null) return toPcm(clip)
+            if (p.engine == VoiceEngine.PARLER) {
+                parlerFailed = true
+                p = plan(s.lang)
+                if (p.engine == VoiceEngine.OFFLINE) {
+                    val c2 = try { prepareFor(s, p).get() } catch (_: Exception) { null }
+                    if (c2 != null) return toPcm(c2)
+                }
             }
         }
         if (!applyVoice(s.lang)) return null
+        val sh = shape(s.emotion)
         tts.setSpeechRate((speed * sh.rate).coerceIn(0.3f, 2.0f))
         tts.setPitch(sh.pitch.coerceIn(0.5f, 2.0f))
         val id = "x${System.nanoTime()}"
@@ -227,9 +313,12 @@ class Storyteller(context: Context, private val listener: Listener) : TextToSpee
         return pcm
     }
 
+    fun resetParlerState() { parlerFailed = false }
+
     fun shutdown() {
         halt()
         tts.shutdown()
         waiter.shutdownNow()
+        net.shutdownNow()
     }
 }

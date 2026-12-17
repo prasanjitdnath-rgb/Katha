@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="k_primary">#3D2C8D</color>
+    <color name="k_primary">#4F46E5</color>
     <color name="k_on_primary">#FFFFFF</color>
-    <color name="k_primary_container">#E8E2FF</color>
-    <color name="k_on_primary_container">#1B1146</color>
-    <color name="k_secondary">#8A5200</color>
+    <color name="k_primary_container">#E0E7FF</color>
+    <color name="k_on_primary_container">#1E1B4B</color>
+    <color name="k_secondary">#555A73</color>
     <color name="k_on_secondary">#FFFFFF</color>
-    <color name="k_secondary_container">#FFE2B8</color>
-    <color name="k_on_secondary_container">#3A2400</color>
-    <color name="k_background">#FBF8F3</color>
+    <color name="k_secondary_container">#E6E8F5</color>
+    <color name="k_on_secondary_container">#1D2040</color>
+    <color name="k_background">#F5F6FB</color>
     <color name="k_surface">#FFFFFF</color>
-    <color name="k_surface_variant">#EFE9F6</color>
-    <color name="k_on_surface">#1C1A22</color>
-    <color name="k_on_surface_variant">#4A4655</color>
-    <color name="k_outline">#7B7589</color>
+    <color name="k_surface_variant">#ECEEF8</color>
+    <color name="k_on_surface">#14172B</color>
+    <color name="k_on_surface_variant">#555A73</color>
+    <color name="k_outline">#C3C7DA</color>
 </resources>

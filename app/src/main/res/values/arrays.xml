@@ -8,4 +8,8 @@
     <string-array name="pause_values"><item>short</item><item>normal</item><item>long</item></string-array>
     <string-array name="quality_entries"><item>Small file (64 kbps)</item><item>Balanced (96 kbps)</item><item>High (128 kbps)</item></string-array>
     <string-array name="quality_values"><item>64</item><item>96</item><item>128</item></string-array>
+    <!-- Named speakers of Indic Parler-TTS -->
+    <string-array name="speakers_en"><item>Mary</item><item>Thoma</item><item>Swapna</item><item>Dinesh</item><item>Meera</item><item>Jatin</item></string-array>
+    <string-array name="speakers_hi"><item>Divya</item><item>Rohit</item><item>Aman</item><item>Rani</item></string-array>
+    <string-array name="speakers_bn"><item>Aditi</item><item>Arjun</item><item>Tapan</item><item>Rashmi</item><item>Arnav</item><item>Riya</item></string-array>
 </resources>

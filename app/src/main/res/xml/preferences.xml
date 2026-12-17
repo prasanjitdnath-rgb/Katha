@@ -13,15 +13,15 @@
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_voice">
-        <SwitchPreferenceCompat
-            android:key="use_offline"
-            android:title="@string/pref_use_offline"
-            android:summary="@string/pref_use_offline_sum"
-            android:defaultValue="true" />
         <Preference
             android:key="voice_library"
             android:title="@string/pref_voice_library"
             android:summary="@string/pref_voice_library_sum" />
+        <SwitchPreferenceCompat
+            android:key="natural_pacing"
+            android:title="@string/pref_natural"
+            android:summary="@string/pref_natural_sum"
+            android:defaultValue="true" />
         <SwitchPreferenceCompat
             android:key="wifi_only"
             android:title="@string/pref_wifi_only"
@@ -30,6 +30,40 @@
         <Preference
             android:key="system_tts"
             android:title="@string/pref_system_tts" />
+    </PreferenceCategory>
+
+    <PreferenceCategory android:title="@string/pref_parler">
+        <EditTextPreference
+            android:key="parler_url"
+            android:title="@string/pref_parler_url"
+            android:dialogTitle="@string/pref_parler_url" />
+        <EditTextPreference
+            android:key="parler_token"
+            android:title="@string/pref_parler_token"
+            android:dialogTitle="@string/pref_parler_token" />
+        <ListPreference
+            android:key="speaker_hi"
+            android:title="@string/pref_speaker_hi"
+            android:entries="@array/speakers_hi"
+            android:entryValues="@array/speakers_hi"
+            android:defaultValue="Divya"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="speaker_bn"
+            android:title="@string/pref_speaker_bn"
+            android:entries="@array/speakers_bn"
+            android:entryValues="@array/speakers_bn"
+            android:defaultValue="Aditi"
+            app:useSimpleSummaryProvider="true" />
+        <ListPreference
+            android:key="speaker_en"
+            android:title="@string/pref_speaker_en"
+            android:entries="@array/speakers_en"
+            android:entryValues="@array/speakers_en"
+            android:defaultValue="Mary"
+            app:useSimpleSummaryProvider="true" />
+        <Preference android:key="parler_test" android:title="@string/pref_parler_test" />
+        <Preference android:key="parler_help" android:title="@string/pref_parler_help" />
     </PreferenceCategory>
 
     <PreferenceCategory android:title="@string/pref_story">

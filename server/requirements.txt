@@ -1,0 +1,4 @@
+git+https://github.com/huggingface/parler-tts.git
+fastapi
+uvicorn[standard]
+soundfile
